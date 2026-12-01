@@ -65,7 +65,7 @@
     const previous=focusedElement;
     focusedElement=null;focusedAction=null;
     canvas.style.removeProperty("--focus-x");canvas.style.removeProperty("--focus-y");canvas.style.removeProperty("--focus-scale");
-    document.body.classList.remove("focus-mode");
+    document.body.classList.remove("focus-mode","phase-focus");
     document.querySelectorAll(".is-focused").forEach((element)=>element.classList.remove("is-focused"));
     focusToolbar.setAttribute("aria-hidden","true");
     setInert(focusToolbar,true);
@@ -74,23 +74,28 @@
   function focusElement(element,action){
     if(!element)return;
     if(focusedElement===element){focusedAction=action;return;}
-    const movingBetweenMainZones=(focusedElement?.matches(".system-zone")&&element.matches(".system-zone"))||(focusedElement?.matches(".phase")&&element.matches(".phase"));
-    const currentScale=parseFloat(canvas.style.getPropertyValue("--focus-scale"))||1;
+    const isPhase=element.matches(".phase");
+    const smallScreen=window.innerWidth<=720;
+    document.body.classList.toggle("phase-focus",isPhase);
     const rect=element.getBoundingClientRect();
     const canvasRect=canvas.getBoundingClientRect();
+    const currentScale=canvasRect.width/canvas.offsetWidth;
+    const unscaledWidth=rect.width/currentScale;
+    const unscaledHeight=rect.height/currentScale;
+    const targetCenterX=(rect.left+rect.width/2-canvasRect.left)/currentScale;
+    const targetCenterY=(rect.top+rect.height/2-canvasRect.top)/currentScale;
+    const canvasStyle=getComputedStyle(canvas);
+    const transform=canvasStyle.transform==="none"?new DOMMatrix():new DOMMatrix(canvasStyle.transform);
+    const baseCanvasLeft=canvasRect.left-transform.e;
+    const baseCanvasTop=canvasRect.top-transform.f;
     const availableWidth=window.innerWidth-48;
     const availableHeight=window.innerHeight-118;
-    const isSmallTarget=element.matches(".module-chip");
-    const maxScale=isSmallTarget?3.2:element.matches(".phase-head")?2.2:1.75;
-    const unscaledWidth=movingBetweenMainZones?rect.width/currentScale:rect.width;
-    const unscaledHeight=movingBetweenMainZones?rect.height/currentScale:rect.height;
-    const scale=movingBetweenMainZones?currentScale:Math.max(1,Math.min(maxScale,availableWidth/unscaledWidth,availableHeight/unscaledHeight));
-    const targetCenterX=movingBetweenMainZones?(rect.left+rect.width/2-canvasRect.left)/currentScale:rect.left+rect.width/2;
-    const targetCenterY=movingBetweenMainZones?(rect.top+rect.height/2-canvasRect.top)/currentScale:rect.top+rect.height/2;
-    const baseCanvasLeft=movingBetweenMainZones?canvas.offsetLeft-window.scrollX:canvasRect.left;
-    const baseCanvasTop=movingBetweenMainZones?canvas.offsetTop-window.scrollY:canvasRect.top;
+    const maxScale=isPhase?2.2:element.matches(".module-chip")?3.2:1.75;
+    const fitScale=Math.min(maxScale,availableWidth/unscaledWidth,availableHeight/unscaledHeight);
+    const preserveZoneScale=focusedElement?.matches(".system-zone")&&element.matches(".system-zone");
+    const scale=preserveZoneScale?currentScale:isPhase?fitScale:Math.max(1,fitScale);
     const desiredCenterX=window.innerWidth/2;
-    const desiredCenterY=(window.innerHeight-62)/2+62;
+    const desiredCenterY=(window.innerHeight+(isPhase&&smallScreen?-52:62))/2;
     const finalTargetWidth=unscaledWidth*scale;
     const finalTargetHeight=unscaledHeight*scale;
     const finalTargetRight=desiredCenterX+finalTargetWidth/2;
@@ -99,10 +104,10 @@
     focusedElement?.classList.remove("is-focused");
     focusedElement=element;focusedAction=action;
     canvas.style.setProperty("--focus-scale",scale.toFixed(3));
-    canvas.style.setProperty("--focus-x",`${(desiredCenterX-baseCanvasLeft-(movingBetweenMainZones?targetCenterX:targetCenterX-baseCanvasLeft)*scale).toFixed(1)}px`);
-    canvas.style.setProperty("--focus-y",`${(desiredCenterY-baseCanvasTop-(movingBetweenMainZones?targetCenterY:targetCenterY-baseCanvasTop)*scale).toFixed(1)}px`);
+    canvas.style.setProperty("--focus-x",`${(desiredCenterX-baseCanvasLeft-targetCenterX*scale).toFixed(1)}px`);
+    canvas.style.setProperty("--focus-y",`${(desiredCenterY-baseCanvasTop-targetCenterY*scale).toFixed(1)}px`);
     focusToolbar.style.setProperty("--toolbar-right",`${Math.max(14,window.innerWidth-finalTargetRight+toolbarRightInset).toFixed(1)}px`);
-    focusToolbar.style.setProperty("--toolbar-top",`${Math.max(14,finalTargetTop+12).toFixed(1)}px`);
+    focusToolbar.style.setProperty("--toolbar-top",`${Math.max(8,isPhase?finalTargetTop-48:finalTargetTop+12).toFixed(1)}px`);
     document.body.classList.add("focus-mode");
     element.classList.add("is-focused");
     focusLabel.textContent=elementLabel(element);
@@ -171,7 +176,7 @@
     const phaseOverviewTrigger=event.target.closest("[data-open-phase-overview]");
     const focusTarget=event.target.closest("[data-module],[data-focus],[data-phase-focus]");
     if(figureButton){const src=figureButton.dataset.figurePdf;openVisualModal({title:figureButton.dataset.figureTitle,href:src,content:`<object data="${src}#toolbar=1&amp;navpanes=0&amp;view=Fit" type="application/pdf" aria-label="${figureButton.dataset.figureTitle}"><a href="${src}" target="_blank" rel="noopener">Abbildung als PDF öffnen</a></object>`},figureButton);return;}
-    if(phaseOverviewTrigger){event.preventDefault();actionFor(phaseOverviewTrigger)?.();return;}
+    if(phaseOverviewTrigger && focusedElement===phaseOverviewTrigger.closest(".phase")){event.preventDefault();actionFor(phaseOverviewTrigger)?.();return;}
     if(detailHotspot){
       event.preventDefault();event.stopPropagation();
       const trigger=detailHotspot.closest("[data-focus]");

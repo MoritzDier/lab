@@ -219,3 +219,7 @@ body.focus-mode .entanglement-zone.is-focused .node-subjective:hover rect:first-
   .seminar-field { margin-block:4px; }
   .seminar-field .seminar-continuation { min-height:28px; }
 }
+
+@media (max-width:720px) {
+  .phase-focus .phase { max-height:calc(100dvh - 80px); overflow:auto; }
+}
