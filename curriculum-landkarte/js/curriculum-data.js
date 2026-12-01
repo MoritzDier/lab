@@ -4,6 +4,7 @@ const CURRICULUM = {
       {id:"arbeitskunde",short:"Arbeitskunde",lp:5,semester:"1"},
       {id:"berufskunde",short:"Berufskunde",lp:5,semester:"2"},
       {id:"berufspaedagogik-i",short:"Berufspädagogik I",lp:5,semester:"2"},
+      {id:"fachwissenschaften",short:"Fachwissenschaften im Kontext Beruflicher Bildung",lp:5,semester:"2",endSemester:"6"},
       {id:"technikdidaktik-grundlagen",short:"Technikdidaktik I",lp:5,semester:"3",cluster:"ba-option-1",clusterLabel:"Option 1",links:["begleitetes-sps-i"]},
       {id:"begleitetes-sps-i",short:"Begleitetes SPS I",lp:5,semester:"3",cluster:"ba-option-1",clusterLabel:"Option 1",links:["technikdidaktik-grundlagen"]},
       {id:"technikdidaktik-grundlagen-option-2",short:"Technikdidaktik I",lp:5,semester:"3",cluster:"ba-option-2",clusterLabel:"Option 2"},
@@ -116,6 +117,20 @@ const CURRICULUM = {
     "forschungsseminar-ma":{contribution:"Entwicklung von angeleiteter Forschungskompetenz im Bachelor hin zur weitgehend selbstständigen Produktion berufspädagogisch-didaktischer wissenschaftlicher Erkenntnisse.",goals:["komplexe berufspädagogische oder technikdidaktische Forschungsprobleme identifizieren und theoretisch präzisieren.","Forschungsstände systematisch erschließen, strukturieren und Forschungslücken begründet bestimmen.","eigenständige und wissenschaftlich relevante Forschungsfragen bzw. Hypothesen entwickeln.","theoretische Modelle für eigene Untersuchungen operationalisieren bzw. als analytischen Bezugsrahmen verwenden.","anspruchsvollere qualitative, quantitative oder Mixed-Methods-Designs hinsichtlich ihrer Erkenntnismöglichkeiten und Grenzen beurteilen.","ein zur Forschungsfrage passendes Untersuchungsdesign eigenständig entwickeln.","Erhebungsinstrumente auswählen, adaptieren oder selbst entwickeln und deren Qualität beurteilen.","empirische Daten methodisch kontrolliert auswerten und Ergebnisse theoriebezogen interpretieren.","alternative Interpretationen und Limitationen eigener Ergebnisse systematisch diskutieren.","Gütekriterien und forschungsethische Anforderungen eigenständig auf den gesamten Forschungsprozess anwenden.","wissenschaftliche Argumentationen kohärent entwickeln und Forschungsergebnisse adressatengerecht präsentieren und verteidigen.","ein Masterarbeitsprojekt weitgehend selbstständig konzipieren, durchführen und kritisch reflektieren."]}
   },
   bachelorDetails: {
+    "fachwissenschaften":{
+      contribution:"Die Studierenden lernen, denselben technischen Gegenstand aus zwei Perspektiven zu erschließen. Aus ingenieurwissenschaftlicher Perspektive untersuchen sie, wie der Gegenstand aufgebaut ist, wie er funktioniert und welche fachlichen Zusammenhänge sein Verhalten erklären. Aus berufswissenschaftlicher Perspektive richtet sich ihr Blick auf die berufliche Facharbeit. Sie untersuchen, welche Aufgaben Fachkräfte in konkreten Arbeits- und Geschäftsprozessen bearbeiten, wie sie dabei mit dem Gegenstand umgehen und worauf sie ihre Entscheidungen stützen. In der anschließenden technikdidaktischen Zusammenführung begründen die Studierenden, welche Kompetenzen Auszubildende entwickeln sollen und welche fachlichen Zusammenhänge sie sich dafür erschließen müssen.",
+      contents:[
+        "Semesterweise Auswahl eines technischen Gegenstands aus den ingenieurwissenschaftlichen Lehrveranstaltungen",
+        "Ingenieurwissenschaftliche Erschließung seines Aufbaus, seiner Funktionsweise und seiner Wirkzusammenhänge",
+        "Berufswissenschaftliche Erschließung desselben Gegenstands anhand eines berufstypischen Arbeitsauftrags und seiner Einbettung in den betrieblichen Geschäftsprozess. Im Mittelpunkt stehen das Vorgehen der Fachkräfte, ihre Entscheidungen, ihr Erfahrungswissen und ihre Kriterien für ein fachgerechtes Arbeitsergebnis.",
+        "Zusammenführung beider Analysen anhand der Frage, welche technischen Zusammenhänge das berufliche Handeln erklären und welche Anforderungen der Facharbeit für die Auswahl und Gewichtung fachlicher Inhalte bedeutsam sind",
+        "Technikdidaktische Bestimmung von Kompetenzzielen und Lerninhalten als Grundlage für die Entwicklung beruflicher Lernsituationen"
+      ],
+      qualification:[
+        "Die Studierenden können einen technischen Gegenstand sowohl in seiner ingenieurwissenschaftlichen Struktur als auch in seiner Bedeutung für die berufliche Facharbeit eigenständig erschließen. Sie können erläutern, welche Einsichten sich aus der jeweiligen Perspektive ergeben und wie die Analyse beruflicher Arbeits- und Geschäftsprozesse ihren Blick auf den technischen Gegenstand verändert.",
+        "Sie können die Ergebnisse beider Analysen aufeinander beziehen und daraus begründete Entscheidungen für die kompetenzorientierte Unterrichtsentwicklung ableiten. Dazu können sie bestimmen, welche beruflichen Situationen Auszubildende zu bewältigen lernen sollen, welche fachlichen Zusammenhänge sie hierfür verstehen müssen und welche Lernhandlungen geeignet sind, diesen Kompetenzaufbau zu unterstützen."
+      ]
+    },
     "arbeitskunde":{
       contribution:"Entwicklung eines Verständnisses arbeits-, berufs- und entwicklungspsychologischer Grundlagen beruflicher Entwicklungsprozesse.",
       contents:["Grundlagen der Arbeits-, Berufs- und Organisationspsychologie","Berufliche Sozialisation und Identitätsentwicklung","Entwicklungspsychologische Grundlagen des Jugend- und jungen Erwachsenenalters","Motivation, Selbstwirksamkeit und berufliche Kompetenzentwicklung","Personale und soziale Kompetenzen im beruflichen Kontext","Kommunikation, Kooperation und Gruppenprozesse","Rollenverständnis und professionelle Beziehungen in der beruflichen Bildung"],

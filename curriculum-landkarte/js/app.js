@@ -21,10 +21,11 @@
   const allModules = CURRICULUM.phases.flatMap((phase) => phase.modules);
   const moduleById = (id) => allModules.find((module) => module.id === id);
 
+  const semesterLabel = (module) => module.endSemester ? `${module.semester}.–${module.endSemester}. Semester` : `${module.semester}. Semester`;
   const moduleMarkup = (module) => {
     const enabled = Boolean(CURRICULUM.modules[module.id] || CURRICULUM.competenceProfiles[module.id] || CURRICULUM.bachelorDetails?.[module.id] || CURRICULUM.masterDetails?.[module.id]);
     const classes = ["module-chip",module.meta&&"has-meta",module.transversal&&"transversal"].filter(Boolean).join(" ");
-    const content=`<span>${module.short}</span>${module.lp?`<b>${module.lp} LP</b>`:module.meta?`<b>${module.meta}</b>`:"<b>ohne LP</b>"}`;
+    const content=`<span>${module.short}</span>${module.endSemester ? `<small>${semesterLabel(module)}</small>` : ""}${module.lp?`<b>${module.lp} LP${module.endSemester ? " insgesamt" : ""}</b>`:module.meta?`<b>${module.meta}</b>`:"<b>ohne LP</b>"}`;
     return enabled?`<button class="${classes}" data-module="${module.id}" type="button">${content}</button>`:`<span class="${classes} is-disabled" aria-label="${module.short}: Detailbeschreibung folgt">${content}<i>Details folgen</i></span>`;
   };
   const groupedModulesMarkup = (modules) => {
@@ -38,7 +39,22 @@
     }
     return markup;
   };
-  const semesterMarkup = (phase) => [...new Set(phase.modules.map((m)=>m.semester))].map((semester)=>`<section class="semester-group"><h4>${semester}. Semester</h4><div>${groupedModulesMarkup(phase.modules.filter((m)=>m.semester===semester))}</div></section>`).join("");
+  const semesterMarkup = (phase) => [...new Set(phase.modules.map((m)=>m.semester))].map((semester)=>{
+    const modules = phase.modules.filter((m)=>m.semester===semester);
+    const heading = `<h4>${semester}. Semester</h4>`;
+    if (phase.id !== "bachelor") {
+      return `<section class="semester-group">${heading}<div>${groupedModulesMarkup(modules)}</div></section>`;
+    }
+    const courses = modules.filter((m)=>!m.endSemester);
+    const seminar = phase.modules.find((m)=>m.endSemester && +semester >= +m.semester && +semester <= +m.endSemester);
+    let seminarField = "";
+    if (seminar) {
+      const field = semester === seminar.semester ? moduleMarkup(seminar) :
+        `<button class="module-chip seminar-continuation" type="button" data-module="${seminar.id}" aria-label="${seminar.short}, Weiterführung im ${semester}. Semester">Weiterführung</button>`;
+      seminarField = `<div class="seminar-field">${field}</div>`;
+    }
+    return `<section class="semester-group">${heading}<div class="semester-courses">${groupedModulesMarkup(courses)}</div>${seminarField}</section>`;
+  }).join("");
   const compactPhaseMarkup = (phase) => `<div class="phase-compact-list">${phase.compactItems.map((item)=>`<button class="phase-compact-item" data-phase-focus="${phase.id}" data-open-phase-overview type="button" aria-label="${item.title}: Phasenübersicht öffnen"><small>${item.eyebrow}</small><strong>${item.title}</strong><span>${item.text}</span></button>`).join("")}</div>`;
 
   phaseGrid.innerHTML = CURRICULUM.phases.map((phase)=>`<article class="phase phase-${phase.id}" data-phase-focus="${phase.id}"><button class="phase-head" type="button" data-phase-focus="${phase.id}"${phase.compactItems?` data-open-phase-overview aria-label="${phase.title}: Phasenübersicht öffnen"`:""}><span class="phase-index">${phase.index}</span><span><strong>${phase.title}</strong><em>${phase.subtitle}</em></span></button><div class="module-list">${phase.modules.length?semesterMarkup(phase):phase.compactItems?compactPhaseMarkup(phase):`<p class="phase-placeholder">${phase.placeholder}</p>`}</div></article>`).join("");
@@ -105,7 +121,7 @@
     const structuredDetails=(bachelorEntry?.ref?CURRICULUM.bachelorDetails[bachelorEntry.ref]:bachelorEntry)||CURRICULUM.masterDetails?.[module.id];
     if(structuredDetails){
       const phase=CURRICULUM.masterDetails?.[module.id]?"Master":"Bachelor";
-      openPanel(`<span class="panel-kicker">${phase} · ${overview.semester}. Semester</span><h2 id="detailTitle">${overview.short}</h2><div class="panel-meta">${[overview.lp&&overview.lp+" LP",overview.meta].filter(Boolean).join(" · ")}</div><section><h3>Beitrag zur professionellen Kompetenzentwicklung</h3><p class="lead">${structuredDetails.contribution}</p></section><section><h3>Inhalt</h3><ul>${structuredDetails.contents.map((item)=>`<li>${item}</li>`).join("")}</ul></section><section><h3>Qualifikationsziel</h3>${structuredDetails.qualification.map((paragraph)=>`<p>${paragraph}</p>`).join("")}</section>`,trigger);
+      openPanel(`<span class="panel-kicker">${phase} · ${semesterLabel(overview)}</span><h2 id="detailTitle">${overview.short}</h2><div class="panel-meta">${[overview.lp&&overview.lp+(overview.endSemester?" LP insgesamt":" LP"),overview.meta].filter(Boolean).join(" · ")}</div><section><h3>Beitrag zur professionellen Kompetenzentwicklung</h3><p class="lead">${structuredDetails.contribution}</p></section><section><h3>Inhalt</h3><ul>${structuredDetails.contents.map((item)=>`<li>${item}</li>`).join("")}</ul></section><section><h3>Qualifikationsziel</h3>${structuredDetails.qualification.map((paragraph)=>`<p>${paragraph}</p>`).join("")}</section>`,trigger);
       return;
     }
     const competenceGoals=profile?`<section><h3>Kompetenzziele</h3><p>Die Studierenden können …</p><ul>${profile.goals.map((goal)=>`<li>${goal}</li>`).join("")}</ul></section>`:"";
@@ -163,7 +179,7 @@
       const visualTarget=visualTargetFor(focusTarget);
       if(!visualTarget){action?.();return;}
       const moduleInsideFocusedPhase=focusTarget.matches("[data-module]")&&focusedElement===visualTarget;
-      if(moduleInsideFocusedPhase){action?.();return;}
+      if(moduleInsideFocusedPhase || focusTarget.closest(".seminar-field")){action?.();return;}
       if(focusedElement===visualTarget){resetFocus();return;}
       const phaseAction=visualTarget.matches(".phase")?actionFor(visualTarget):action;
       focusElement(visualTarget,phaseAction);

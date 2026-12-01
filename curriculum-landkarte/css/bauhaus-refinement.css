@@ -177,3 +177,41 @@ body.focus-mode .entanglement-zone.is-focused .node-subjective:hover rect:first-
 }
 
 @media print{.reading-guide{min-height:28px}.reading-guide small{display:none}.phase-compact-item{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.seminar-field .module-chip {
+  width:100%; min-width:0; padding:5px; overflow-wrap:anywhere;
+  border-left-color:var(--color-teal);
+}
+.seminar-field .seminar-continuation {
+  display:flex; align-items:center; gap:4px;
+  min-height:20px; padding:3px 4px; border-left:0;
+  background-color:#eaf3f1;
+}
+.seminar-continuation::after {
+  content:""; order:-1; flex:0 0 4px; height:4px;
+  border-radius:50%; background:var(--color-teal);
+}
+.seminar-field .seminar-continuation:is(:hover,:focus-visible,.is-related) {
+  background-color:var(--color-accent);
+}
+.seminar-field small, .seminar-field .module-chip b { display:block; position:static; margin-top:3px; }
+@media (min-width:721px) {
+  .phase-bachelor .module-list {
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-template-rows:repeat(3,max-content); align-content:start;
+  }
+  .phase-bachelor .semester-group {
+    display:grid; grid-template-rows:subgrid; grid-row:1 / 4;
+    padding-inline:5px; overflow:visible;
+  }
+  .phase-bachelor .semester-courses { grid-row:2; }
+  .phase-bachelor .seminar-field { grid-row:3; align-self:center; margin-block:4px; }
+  .seminar-continuation::before {
+    content:""; position:absolute; top:50%; right:calc(100% - 5px); width:16px; transform:translateY(-50%);
+    border-top:1px solid var(--color-teal); pointer-events:none;
+  }
+}
+@media (max-width:720px) {
+  .seminar-field { margin-block:4px; }
+  .seminar-field .seminar-continuation { min-height:28px; }
+}
