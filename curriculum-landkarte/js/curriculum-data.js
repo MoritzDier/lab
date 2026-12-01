@@ -21,6 +21,9 @@ const CURRICULUM = {
       {id:"fachdidaktisches-praktikum",short:"Fachdidaktisches Praktikum",lp:5,semester:"2",pair:"Tandem B",cluster:"ma-tandem-b",clusterLabel:"Zusammengehöriges Tandem",links:["technikdidaktik-ii"],areas:["subjective","practice"]},
       {id:"qualitaet-team",short:"Qualitäts- und Teamentwicklung",lp:5,semester:"1",transversal:true},
       {id:"forschungsseminar-ma",short:"Forschungsseminar · bei Masterarbeit",lp:null,meta:"Optional",semester:"3"},
+      {id:"berufssprache-deutsch",short:"Berufssprache Deutsch",semester:"1",meta:"Wahlpflicht · 2 aus 3",electiveGroup:"ma-wahlpflicht"},
+      {id:"mathematik-berufliche-bildung",short:"Mathematik im Kontext Beruflicher Bildung",semester:"2",meta:"Wahlpflicht · 2 aus 3",electiveGroup:"ma-wahlpflicht"},
+      {id:"informatik-berufliche-bildung",short:"Informatik im Kontext Beruflicher Bildung",semester:"3",meta:"Wahlpflicht · 2 aus 3",electiveGroup:"ma-wahlpflicht"},
       {id:"masterarbeit",short:"Masterarbeit",lp:null,meta:"Option",semester:"4"}
     ]},
     {

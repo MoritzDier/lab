@@ -178,6 +178,10 @@ body.focus-mode .entanglement-zone.is-focused .node-subjective:hover rect:first-
 
 @media print{.reading-guide{min-height:28px}.reading-guide small{display:none}.phase-compact-item{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 
+.module-chip[data-module^="technikdidaktik-"] { border-left-color:color-mix(in srgb, var(--color-blue) 76%, white); }
+.module-chip[data-module^="berufspaedagogik-"] { border-left-color:color-mix(in srgb, var(--color-purple) 76%, white); }
+.module-chip.elective { border-left-color:#508779; }
+
 .seminar-field .module-chip {
   width:100%; min-width:0; padding:5px; overflow-wrap:anywhere;
   border-left-color:var(--color-teal);

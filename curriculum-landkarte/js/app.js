@@ -23,8 +23,8 @@
 
   const semesterLabel = (module) => module.endSemester ? `${module.semester}.–${module.endSemester}. Semester` : `${module.semester}. Semester`;
   const moduleMarkup = (module) => {
-    const enabled = Boolean(CURRICULUM.modules[module.id] || CURRICULUM.competenceProfiles[module.id] || CURRICULUM.bachelorDetails?.[module.id] || CURRICULUM.masterDetails?.[module.id]);
-    const classes = ["module-chip",module.meta&&"has-meta",module.transversal&&"transversal"].filter(Boolean).join(" ");
+    const enabled = Boolean(module.electiveGroup || CURRICULUM.modules[module.id] || CURRICULUM.competenceProfiles[module.id] || CURRICULUM.bachelorDetails?.[module.id] || CURRICULUM.masterDetails?.[module.id]);
+    const classes = ["module-chip",module.meta&&"has-meta",module.transversal&&"transversal",module.electiveGroup&&"elective"].filter(Boolean).join(" ");
     const content=`<span>${module.short}</span>${module.endSemester ? `<small>${semesterLabel(module)}</small>` : ""}${module.lp?`<b>${module.lp} LP${module.endSemester ? " insgesamt" : ""}</b>`:module.meta?`<b>${module.meta}</b>`:"<b>ohne LP</b>"}`;
     return enabled?`<button class="${classes}" data-module="${module.id}" type="button">${content}</button>`:`<span class="${classes} is-disabled" aria-label="${module.short}: Detailbeschreibung folgt">${content}<i>Details folgen</i></span>`;
   };
@@ -116,6 +116,12 @@
   function showModule(module,trigger){
     const profile=CURRICULUM.competenceProfiles[module.id];
     const overview=moduleById(module.id);
+    if(overview?.electiveGroup){
+      const choices = allModules.filter((entry)=>entry.electiveGroup===overview.electiveGroup);
+      const list = choices.map((entry)=>`<li>${semesterLabel(entry)} · ${entry.short}</li>`).join("");
+      openPanel(`<span class="panel-kicker">Master · ${semesterLabel(overview)}</span><h2 id="detailTitle">${overview.short}</h2><section><h3>Wahlpflichtbereich</h3><p class="lead">Im Laufe der ersten drei Mastersemester sind zwei der folgenden drei Veranstaltungen zu wählen.</p><ul>${list}</ul></section>`,trigger);
+      return;
+    }
     const details=CURRICULUM.modules[module.id];
     const bachelorEntry=CURRICULUM.bachelorDetails?.[module.id];
     const structuredDetails=(bachelorEntry?.ref?CURRICULUM.bachelorDetails[bachelorEntry.ref]:bachelorEntry)||CURRICULUM.masterDetails?.[module.id];
@@ -145,7 +151,7 @@
   function actionFor(element){
     if(element.matches("[data-module]")){
       const id=element.dataset.module;
-      const enabled=CURRICULUM.modules[id]||CURRICULUM.competenceProfiles[id]||CURRICULUM.bachelorDetails?.[id]||CURRICULUM.masterDetails?.[id];
+      const enabled=moduleById(id)?.electiveGroup||CURRICULUM.modules[id]||CURRICULUM.competenceProfiles[id]||CURRICULUM.bachelorDetails?.[id]||CURRICULUM.masterDetails?.[id];
       return enabled?()=>{clearHighlights();highlightModule(id);showModule({id},element);}:null;
     }
     if(element.matches("[data-focus]"))return ()=>showConcept(CURRICULUM.concepts[element.dataset.focus],element);
